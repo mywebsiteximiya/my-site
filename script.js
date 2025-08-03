@@ -5,7 +5,6 @@ let grades = JSON.parse(localStorage.getItem('grades')) || [];
 let attendance = JSON.parse(localStorage.getItem('attendance')) || [];
 let payments = JSON.parse(localStorage.getItem('payments')) || [];
 let announcements = JSON.parse(localStorage.getItem('announcements')) || [];
-let registrationRequests = JSON.parse(localStorage.getItem('registrationRequests')) || [];
 
 // Admin va o'quvchi ma'lumotlari
 const users = {
@@ -26,10 +25,6 @@ function showPage(pageId) {
 
 function showLogin() {
     showPage('loginPage');
-}
-
-function showRegister() {
-    showPage('registerPage');
 }
 
 function showResults() {
@@ -82,52 +77,10 @@ function logout() {
     document.querySelectorAll('form').forEach(form => form.reset());
 }
 
-// Ro'yxatdan o'tish funksiyasi
-function registerUser(event) {
-    event.preventDefault();
-    
-    const name = document.getElementById('registerName').value.trim();
-    const phone = document.getElementById('registerPhone').value.trim();
-    const userId = document.getElementById('registerUserId').value.trim();
-    
-    if (!name || !phone || !userId) {
-        alert('Barcha maydonlarni to\'ldiring!');
-        return;
-    }
-    
-    // ID mavjudligini tekshirish
-    if (students.find(s => s.id === userId) || registrationRequests.find(r => r.userId === userId)) {
-        alert('Bu ID raqam allaqachon mavjud yoki so\'ralgan!');
-        return;
-    }
-    
-    const request = {
-        id: Date.now(),
-        name: name,
-        phone: phone,
-        userId: userId,
-        status: 'pending',
-        requestDate: new Date().toLocaleDateString('uz-UZ'),
-        requestTime: new Date().toLocaleTimeString('uz-UZ')
-    };
-    
-    registrationRequests.push(request);
-    saveData();
-    
-    // Formani tozalash
-    document.getElementById('registerName').value = '';
-    document.getElementById('registerPhone').value = '';
-    document.getElementById('registerUserId').value = '';
-    
-    alert('So\'rov yuborildi! Admin tomonidan tasdiqlanishini kuting.');
-    showLogin();
-}
-
 // Admin panelini ishga tushirish
 function initializeAdmin() {
     updateStudentSelects();
     displayStudents();
-    displayRegistrationRequests();
     displayGrades();
     displayAttendance();
     displayPayments();
@@ -207,83 +160,6 @@ function addStudent(event) {
     alert('O\'quvchi muvaffaqiyatli qo\'shildi!');
 }
 
-// Ro'yxatdan o'tish so'rovlarini ko'rsatish
-function displayRegistrationRequests() {
-    const container = document.getElementById('registrationRequests');
-    container.innerHTML = '';
-    
-    const pendingRequests = registrationRequests.filter(r => r.status === 'pending');
-    
-    if (pendingRequests.length === 0) {
-        container.innerHTML = '<p>Hozircha yangi so\'rovlar yo\'q.</p>';
-        return;
-    }
-    
-    pendingRequests.forEach(request => {
-        const div = document.createElement('div');
-        div.className = 'card';
-        div.innerHTML = `
-            <h4>🧬 ${request.name}</h4>
-            <p><strong>📱 Telefon:</strong> ${request.phone}</p>
-            <p><strong>🆔 So'ralgan ID:</strong> ${request.userId}</p>
-            <p><strong>📅 So'rov vaqti:</strong> ${request.requestDate} ${request.requestTime}</p>
-            <div style="display: flex; gap: 10px; margin-top: 15px;">
-                <button onclick="approveRegistration(${request.id})" class="btn-primary" style="width: auto; flex: 1;">✅ Tasdiqlash</button>
-                <button onclick="rejectRegistration(${request.id})" class="btn-secondary" style="width: auto; flex: 1;">❌ Rad etish</button>
-            </div>
-        `;
-        container.appendChild(div);
-    });
-}
-
-// Ro'yxatdan o'tishni tasdiqlash
-function approveRegistration(requestId) {
-    const request = registrationRequests.find(r => r.id === requestId);
-    if (!request) return;
-    
-    // O'quvchi qo'shish
-    const student = {
-        id: request.userId,
-        name: request.name,
-        phone: request.phone,
-        password: request.userId,
-        createdAt: new Date().toLocaleDateString('uz-UZ')
-    };
-    
-    students.push(student);
-    
-    // To'lov holatini qo'shish
-    payments.push({
-        studentId: student.id,
-        studentName: student.name,
-        paid: false
-    });
-    
-    // So'rov holatini yangilash
-    request.status = 'approved';
-    request.approvedDate = new Date().toLocaleDateString('uz-UZ');
-    
-    saveData();
-    displayRegistrationRequests();
-    displayStudents();
-    updateStudentSelects();
-    alert(`${request.name}ning so'rovi tasdiqlandi!`);
-}
-
-// Ro'yxatdan o'tishni rad etish
-function rejectRegistration(requestId) {
-    if (confirm('Rostdan ham bu so\'rovni rad etmoqchimisiz?')) {
-        const request = registrationRequests.find(r => r.id === requestId);
-        if (request) {
-            request.status = 'rejected';
-            request.rejectedDate = new Date().toLocaleDateString('uz-UZ');
-            saveData();
-            displayRegistrationRequests();
-            alert('So\'rov rad etildi.');
-        }
-    }
-}
-
 // O'quvchilarni ko'rsatish
 function displayStudents() {
     const container = document.getElementById('studentsList');
@@ -293,11 +169,10 @@ function displayStudents() {
         const div = document.createElement('div');
         div.className = 'card';
         div.innerHTML = `
-            <h4>🧬 ${student.name}</h4>
-            <p><strong>🆔 ID:</strong> ${student.id}</p>
-            <p><strong>📱 Telefon:</strong> ${student.phone || 'Ko\'rsatilmagan'}</p>
-            <p><strong>📅 Qo'shilgan sana:</strong> ${student.createdAt}</p>
-            <button onclick="deleteStudent('${student.id}')" class="btn-secondary">🗑️ O'chirish</button>
+            <h4>${student.name}</h4>
+            <p>ID: ${student.id}</p>
+            <p>Qo'shilgan sana: ${student.createdAt}</p>
+            <button onclick="deleteStudent('${student.id}')" class="btn-secondary">O'chirish</button>
         `;
         container.appendChild(div);
     });
@@ -872,7 +747,6 @@ function saveData() {
     localStorage.setItem('attendance', JSON.stringify(attendance));
     localStorage.setItem('payments', JSON.stringify(payments));
     localStorage.setItem('announcements', JSON.stringify(announcements));
-    localStorage.setItem('registrationRequests', JSON.stringify(registrationRequests));
 }
 
 // Demo ma'lumotlar qo'shish (faqat birinchi marta)
