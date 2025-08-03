@@ -1,0 +1,125 @@
+---
+
+Sayt loyihasi tavsifi (Replit AI uchun):
+
+
+---
+
+Loyiha nomi: Kimyo-Biologiya Test Natijalari Sayti
+
+Maqsad:
+O‘quvchilar o‘zining shaxsiy kabineti orqali test natijalarini ko‘ra oladigan, o‘qituvchi esa umumiy boshqaruv paneli orqali barcha o‘quvchilarning baholari, natijalari va e’lonlarini boshqaradigan zamonaviy, kimyo-biologiya yo‘nalishiga mos veb-sayt yaratish.
+
+
+---
+
+Sayt funksiyalari:
+
+1. Foydalanuvchi turlari:
+
+Admin/O‘qituvchi: Foydalanuvchilarni boshqaradi, baholarni qo‘lda kiritadi, e’lonlar joylaydi.
+
+O‘quvchi: Shaxsiy kabinetga kirib, test natijalari va e’lonlarni ko‘radi.
+
+
+
+2. Admin panel imkoniyatlari:
+
+Yangi o‘quvchi qo‘shish
+
+Baholar va ballarni qo‘lda kiritish
+
+E’lonlar yaratish, e'lonlarni o'chirish va ularni boshqarish
+
+Umumiy statistikani ko‘rish (blok testdan o‘rtacha ball, eng yaxshi natija va h.k.)
+
+
+
+3. O‘quvchi sahifasi (Shaxsiy kabinet):
+
+Fandagi (masalan: Kimyo, Biologiya) test natijalarini ko‘rish
+
+Baholar ro‘yxati
+
+O‘zining umumiy o‘zlashtirish darajasi (grafik yoki progress bar)
+
+E’lonlarni ko‘rish
+
+
+
+4. Asosiy menyu:
+
+Barcha o‘quvchilar natijasi (fandagi ballari bilan)
+
+Ro‘yxat ko‘rinishida
+
+Admin uchun tahrirlash imkoniyati
+
+
+
+
+
+---
+
+Texnologiyalar:
+
+Frontend: HTML, CSS Kimyo-Biologiya tematikasiga mos ranglar, orqa fon rasmi/figuralar
+
+Backend: Python (Flask) yoki boshqa web framework (Replit avtomatik tanlashi mumkin)
+
+Fayl tuzilmasi:
+
+templates/index.html
+
+templates/login.html
+
+templates/dashboard.html
+
+templates/student_panel.html
+
+static/style.css
+
+main.py (yoki app.py)
+
+
+
+
+---
+
+Dizayn talablari:
+
+Kimyo va biologiya fanlariga mos ranglar yashil, moviy, oq va elementlar mikroskop, DNK spirali, molekula shakllari
+
+Zamonaviy, o‘quvchilarga qulay interfeys
+
+Orqa fonda mavzuga mos shakllar bo‘lishi (SVG yoki PNG)
+
+Mobil telefon uchun ham moslashtirilgan (responsive dizayn)
+
+
+
+---
+
+Agar hohlovchi foydalanuvchi saytga kirsa, ro‘yxatdan o‘tishi mumkin, lekin bu funksiya faqat admin tomonidan tasdiqlanishi kerak.
+
+O'qtuvchi va o'quvchi ID raqamini kirgizgan holda saytdan foydalana olishi kerak.
+
+Sayt da davomat uchun ham bo'lim bo'lishi kerak. U bo'limda 3 xil belgilash bo'lishi kerak. 
+  1. O'z vaqtida keldi - yashil
+  2. Kechikib keldi - sariq
+  3. Kelmadi - qizil
+U yerda o'quvchini ism familyasidan keyin qo'yiladi. 
+
+
+Saytda kurs pulini to'ladi yoki to'lamadi haqida bo'lim bo'lishi kerak. O'quvchilar ism familyasi bo'ladi. To'g'risiga esa to'lagan bo'lsa yaxshil bilan + begilisi bo'ladi, to'lamagan bo'lsa - qizil bilan bo'ladi. 
+
+Saytda 3 xil usulda test ni baholash bo'lishi kerak.
+ 1. Standart test - har bitta mavzudan keyin olinadigan 10talik test 100 ballik sistemada.
+ 2. Kunlik test - har haftada olinadigan 30 talik test 100 ballik sistemada.
+ 3. Blok test - har oy olinadigan 90 talik test 189 ballik sistemada. Bunda 5ta blok boladi. 1chisi ona tili. 2chisi majburiy matematika. 3chisi tarixdan. 4 chisi kimyodan. 5chisi biologiyadan.
+1,2 va 3 chisi har bittasiga 1.1 ball dan beriladi. 4chisiga 2.1 ball beriladi. 5chisiga 3.1 ball dan beriladi.
+
+ Baholash mezoni foizlarda bo'ladi.
+    56%-70% gacha qoniqarli
+    71%-85% gacha yaxshi
+    86%-100% gacha a'lo deb baholanadi.
