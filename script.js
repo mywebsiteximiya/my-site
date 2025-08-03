@@ -27,15 +27,7 @@ function showLogin() {
     showPage('loginPage');
 }
 
-function showResults() {
-    showPage('resultsPage');
-    displayAllResults();
-}
 
-function showAnnouncements() {
-    showPage('announcementsPage');
-    displayPublicAnnouncements();
-}
 
 // Login funksiyasi
 function login(event) {
@@ -681,64 +673,7 @@ function displayStudentAnnouncements() {
     });
 }
 
-// Barcha natijalarni ko'rsatish
-function displayAllResults() {
-    const container = document.getElementById('allResults');
-    container.innerHTML = '<h3>Barcha o\'quvchilar natijalari</h3>';
-    
-    if (students.length === 0) {
-        container.innerHTML += '<p>Hozircha o\'quvchilar yo\'q.</p>';
-        return;
-    }
-    
-    students.forEach(student => {
-        const studentGrades = grades.filter(g => g.studentId === student.id);
-        const div = document.createElement('div');
-        div.className = 'card';
-        
-        let gradesHTML = '';
-        if (studentGrades.length > 0) {
-            const totalPercentage = studentGrades.reduce((sum, grade) => sum + grade.percentage, 0);
-            const averagePercentage = Math.round(totalPercentage / studentGrades.length);
-            
-            gradesHTML = `
-                <p>Jami testlar: ${studentGrades.length}</p>
-                <p>O'rtacha natija: ${averagePercentage}% (${getGradeText(averagePercentage)})</p>
-            `;
-        } else {
-            gradesHTML = '<p>Hozircha testlar topshirmagan</p>';
-        }
-        
-        div.innerHTML = `
-            <h4>${student.name}</h4>
-            <p>ID: ${student.id}</p>
-            ${gradesHTML}
-        `;
-        container.appendChild(div);
-    });
-}
 
-// Ommaviy e'lonlarni ko'rsatish
-function displayPublicAnnouncements() {
-    const container = document.getElementById('publicAnnouncements');
-    
-    container.innerHTML = '';
-    
-    if (announcements.length === 0) {
-        container.innerHTML = '<p>Hozircha e\'lonlar yo\'q.</p>';
-        return;
-    }
-    
-    announcements.forEach(announcement => {
-        const div = document.createElement('div');
-        div.className = 'card';
-        div.innerHTML = `
-            <p>${announcement.text}</p>
-            <small>${announcement.date} ${announcement.time}</small>
-        `;
-        container.appendChild(div);
-    });
-}
 
 // Ma'lumotlarni saqlash
 function saveData() {
@@ -759,7 +694,7 @@ function initializeDemo() {
             { id: 'ST003', name: 'Umarov Jasur', password: 'ST003', createdAt: '03.01.2024' }
         ];
         
-        students = demoStudents;
+        students.push(...demoStudents);
         
         // Demo to'lovlar
         payments = demoStudents.map((student, index) => ({
