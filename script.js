@@ -1,4 +1,3 @@
-
 // Ma'lumotlar bazasi (localStorage dan foydalanish)
 let students = JSON.parse(localStorage.getItem('students')) || [];
 let grades = JSON.parse(localStorage.getItem('grades')) || [];
@@ -32,14 +31,14 @@ function showLogin() {
 // Login funksiyasi
 function login(event) {
     event.preventDefault();
-    
+
     const userId = document.getElementById('userId').value.trim();
-    
+
     if (!userId) {
         alert('ID raqamini kiriting!');
         return;
     }
-    
+
     // Admin tekshirish
     if (userId === users.admin.id) {
         currentUser = users.admin;
@@ -47,7 +46,7 @@ function login(event) {
         initializeAdmin();
         return;
     }
-    
+
     // O'quvchi tekshirish
     const student = students.find(s => s.id === userId);
     if (student) {
@@ -56,7 +55,7 @@ function login(event) {
         initializeStudent();
         return;
     }
-    
+
     alert('Noto\'g\'ri ID raqam! Iltimos, to\'g\'ri ID raqamini kiriting.');
 }
 
@@ -64,7 +63,7 @@ function login(event) {
 function logout() {
     currentUser = null;
     showLogin();
-    
+
     // Formalarni tozalash
     document.querySelectorAll('form').forEach(form => form.reset());
 }
@@ -97,7 +96,7 @@ function showAdminTab(tabName) {
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.classList.remove('active');
     });
-    
+
     document.getElementById(tabName + 'Tab').classList.add('active');
     event.target.classList.add('active');
 }
@@ -110,7 +109,7 @@ function showStudentTab(tabName) {
     document.querySelectorAll('#studentPage .tab-btn').forEach(btn => {
         btn.classList.remove('active');
     });
-    
+
     document.getElementById('student' + tabName.charAt(0).toUpperCase() + tabName.slice(1)).classList.add('active');
     event.target.classList.add('active');
 }
@@ -118,36 +117,36 @@ function showStudentTab(tabName) {
 // O'quvchi qo'shish
 function addStudent(event) {
     event.preventDefault();
-    
+
     const name = document.getElementById('studentName').value;
     const id = document.getElementById('studentId').value;
-    
+
     if (students.find(s => s.id === id)) {
         alert('Bu ID raqam allaqachon mavjud!');
         return;
     }
-    
+
     const student = {
         id: id,
         name: name,
         password: id, // Boshlang'ich parol ID bilan bir xil
         createdAt: new Date().toLocaleDateString('uz-UZ')
     };
-    
+
     students.push(student);
-    
+
     // 12 oylik to'lov jadvali yaratish
     const monthlyPayments = createMonthlyPayments(id, name);
     payments.push(...monthlyPayments);
-    
+
     saveData();
     displayStudents();
     updateStudentSelects();
-    
+
     // Formani tozalash
     document.getElementById('studentName').value = '';
     document.getElementById('studentId').value = '';
-    
+
     alert('O\'quvchi muvaffaqiyatli qo\'shildi!');
 }
 
@@ -155,7 +154,7 @@ function addStudent(event) {
 function displayStudents() {
     const container = document.getElementById('studentsList');
     container.innerHTML = '';
-    
+
     students.forEach(student => {
         const div = document.createElement('div');
         div.className = 'card';
@@ -176,7 +175,7 @@ function deleteStudent(studentId) {
         grades = grades.filter(g => g.studentId !== studentId);
         attendance = attendance.filter(a => a.studentId !== studentId);
         payments = payments.filter(p => p.studentId !== studentId);
-        
+
         saveData();
         displayStudents();
         updateStudentSelects();
@@ -188,7 +187,7 @@ function deleteStudent(studentId) {
 function updateStudentSelects() {
     const gradeSelect = document.getElementById('gradeStudent');
     gradeSelect.innerHTML = '<option value="">O\'quvchini tanlang</option>';
-    
+
     students.forEach(student => {
         const option = document.createElement('option');
         option.value = student.id;
@@ -202,12 +201,12 @@ function addGrade() {
     const studentId = document.getElementById('gradeStudent').value;
     const testType = document.getElementById('testType').value;
     const score = parseInt(document.getElementById('gradeScore').value);
-    
+
     if (!studentId || !testType || !score) {
         alert('Barcha maydonlarni to\'ldiring!');
         return;
     }
-    
+
     let maxScore;
     switch (testType) {
         case 'standard':
@@ -220,12 +219,12 @@ function addGrade() {
             maxScore = 189;
             break;
     }
-    
+
     if (score > maxScore) {
         alert(`Bu test turi uchun maksimal ball ${maxScore}!`);
         return;
     }
-    
+
     const student = students.find(s => s.id === studentId);
     const grade = {
         studentId: studentId,
@@ -236,16 +235,16 @@ function addGrade() {
         percentage: Math.round((score / maxScore) * 100),
         date: new Date().toLocaleDateString('uz-UZ')
     };
-    
+
     grades.push(grade);
     saveData();
     displayGrades();
-    
+
     // Formani tozalash
     document.getElementById('gradeStudent').value = '';
     document.getElementById('testType').value = '';
     document.getElementById('gradeScore').value = '';
-    
+
     alert('Baho qo\'shildi!');
 }
 
@@ -253,18 +252,18 @@ function addGrade() {
 function displayGrades() {
     const container = document.getElementById('gradesList');
     container.innerHTML = '<h4>Kiritilgan baholar</h4>';
-    
+
     grades.forEach((grade, index) => {
         const gradeClass = getGradeClass(grade.percentage);
         const div = document.createElement('div');
         div.className = `grade-card ${gradeClass}`;
-        
+
         const testTypeText = {
             'standard': 'Standart test',
             'weekly': 'Kunlik test',
             'block': 'Blok test'
         };
-        
+
         div.innerHTML = `
             <div>
                 <strong>${grade.studentName}</strong><br>
@@ -314,14 +313,14 @@ function markAttendance() {
         alert('Sanani tanlang!');
         return;
     }
-    
+
     const container = document.getElementById('attendanceList');
     container.innerHTML = `<h4>${date} kungi davomat</h4>`;
-    
+
     students.forEach(student => {
         const existingAttendance = attendance.find(a => a.studentId === student.id && a.date === date);
         const currentStatus = existingAttendance ? existingAttendance.status : 'present';
-        
+
         const div = document.createElement('div');
         div.className = 'card';
         div.innerHTML = `
@@ -351,20 +350,20 @@ function markAttendance() {
 function setAttendance(studentId, date, status) {
     const student = students.find(s => s.id === studentId);
     const existingIndex = attendance.findIndex(a => a.studentId === studentId && a.date === date);
-    
+
     const attendanceRecord = {
         studentId: studentId,
         studentName: student.name,
         date: date,
         status: status
     };
-    
+
     if (existingIndex >= 0) {
         attendance[existingIndex] = attendanceRecord;
     } else {
         attendance.push(attendanceRecord);
     }
-    
+
     saveData();
     markAttendance(); // Sahifani yangilash
 }
@@ -379,7 +378,7 @@ function displayAttendance() {
 function displayPayments() {
     const container = document.getElementById('paymentList');
     container.innerHTML = '<h4>Kurs to\'lovlari (12 oylik jadval)</h4>';
-    
+
     // O'quvchilar bo'yicha guruhlash
     const studentGroups = {};
     payments.forEach(payment => {
@@ -391,16 +390,16 @@ function displayPayments() {
         }
         studentGroups[payment.studentId].months.push(payment);
     });
-    
+
     // Har bir o'quvchi uchun 12 oylik jadval
     Object.keys(studentGroups).forEach(studentId => {
         const student = studentGroups[studentId];
         const div = document.createElement('div');
         div.className = 'card';
-        
+
         // Oylarni tartibga solish
         student.months.sort((a, b) => a.month - b.month);
-        
+
         let monthsHTML = '<div class="monthly-payment-grid">';
         student.months.forEach(month => {
             monthsHTML += `
@@ -414,17 +413,17 @@ function displayPayments() {
             `;
         });
         monthsHTML += '</div>';
-        
+
         const paidCount = student.months.filter(m => m.paid).length;
         const totalAmount = paidCount * 100000; // Har oy 100,000 so'm deb faraz qilaylik
-        
+
         div.innerHTML = `
             <h4>${student.studentName}</h4>
             <p>To'langan oylar: <strong>${paidCount}/12</strong></p>
             <p>Jami to'lov: <strong>${totalAmount.toLocaleString()} so'm</strong></p>
             ${monthsHTML}
         `;
-        
+
         container.appendChild(div);
     });
 }
@@ -447,18 +446,18 @@ function addAnnouncement() {
         alert('E\'lon matnini kiriting!');
         return;
     }
-    
+
     const announcement = {
         id: Date.now(),
         text: text,
         date: new Date().toLocaleDateString('uz-UZ'),
         time: new Date().toLocaleTimeString('uz-UZ')
     };
-    
+
     announcements.unshift(announcement);
     saveData();
     displayAnnouncements();
-    
+
     document.getElementById('announcementText').value = '';
     alert('E\'lon qo\'shildi!');
 }
@@ -467,7 +466,7 @@ function addAnnouncement() {
 function displayAnnouncements() {
     const container = document.getElementById('announcementsList');
     container.innerHTML = '<h4>E\'lonlar</h4>';
-    
+
     announcements.forEach(announcement => {
         const div = document.createElement('div');
         div.className = 'card';
@@ -497,26 +496,26 @@ function deleteAnnouncement(id) {
 // Statistikani ko'rsatish
 function displayStatistics() {
     const container = document.getElementById('statisticsContent');
-    
+
     const totalStudents = students.length;
     const totalGrades = grades.length;
-    
+
     // O'rtacha balllar
     const avgStandard = calculateAverageByType('standard');
     const avgWeekly = calculateAverageByType('weekly');
     const avgBlock = calculateAverageByType('block');
-    
+
     // Eng yaxshi natijalar
     const bestStandard = getBestScoreByType('standard');
     const bestWeekly = getBestScoreByType('weekly');
     const bestBlock = getBestScoreByType('block');
-    
+
     // To'lov statistikasi (12 oylik)
     const paidCount = payments.filter(p => p.paid).length;
     const unpaidCount = payments.filter(p => !p.paid).length;
     const totalMonths = students.length * 12;
     const paymentPercentage = totalMonths > 0 ? Math.round((paidCount / totalMonths) * 100) : 0;
-    
+
     container.innerHTML = `
         <div class="statistics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
             <div class="card">
@@ -525,21 +524,21 @@ function displayStatistics() {
                 <p>Jami baholar: <strong>${totalGrades}</strong></p>
                 <p>Jami e'lonlar: <strong>${announcements.length}</strong></p>
             </div>
-            
+
             <div class="card">
                 <h4>O'rtacha balllar</h4>
                 <p>Standart test: <strong>${avgStandard}%</strong></p>
                 <p>Kunlik test: <strong>${avgWeekly}%</strong></p>
                 <p>Blok test: <strong>${avgBlock}%</strong></p>
             </div>
-            
+
             <div class="card">
                 <h4>Eng yaxshi natijalar</h4>
                 <p>Standart test: <strong>${bestStandard}%</strong></p>
                 <p>Kunlik test: <strong>${bestWeekly}%</strong></p>
                 <p>Blok test: <strong>${bestBlock}%</strong></p>
             </div>
-            
+
             <div class="card">
                 <h4>To'lov statistikasi</h4>
                 <p>To'langan oylar: <strong>${paidCount}</strong></p>
@@ -547,7 +546,7 @@ function displayStatistics() {
                 <p>Jami oylar: <strong>${totalMonths}</strong></p>
                 <p>To'lov foizi: <strong>${paymentPercentage}%</strong></p>
                 <p>Jami to'langan: <strong>${(paidCount * 100000).toLocaleString()} so'm</strong></p>
-            </div></old_str>
+            </div>
         </div>
     `;
 }
@@ -556,7 +555,7 @@ function displayStatistics() {
 function calculateAverageByType(type) {
     const typeGrades = grades.filter(g => g.testType === type);
     if (typeGrades.length === 0) return 0;
-    
+
     const total = typeGrades.reduce((sum, grade) => sum + grade.percentage, 0);
     return Math.round(total / typeGrades.length);
 }
@@ -565,7 +564,7 @@ function calculateAverageByType(type) {
 function getBestScoreByType(type) {
     const typeGrades = grades.filter(g => g.testType === type);
     if (typeGrades.length === 0) return 0;
-    
+
     return Math.max(...typeGrades.map(g => g.percentage));
 }
 
@@ -573,25 +572,25 @@ function getBestScoreByType(type) {
 function displayStudentGrades() {
     const container = document.getElementById('studentGrades');
     const studentGrades = grades.filter(g => g.studentId === currentUser.id);
-    
+
     container.innerHTML = '<h4>Sizning natijalaringiz</h4>';
-    
+
     if (studentGrades.length === 0) {
         container.innerHTML += '<p>Hozircha baholar yo\'q.</p>';
         return;
     }
-    
+
     studentGrades.forEach(grade => {
         const gradeClass = getGradeClass(grade.percentage);
         const div = document.createElement('div');
         div.className = `grade-card ${gradeClass}`;
-        
+
         const testTypeText = {
             'standard': 'Standart test',
             'weekly': 'Kunlik test',
             'block': 'Blok test'
         };
-        
+
         div.innerHTML = `
             <div>
                 <strong>${testTypeText[grade.testType]}</strong><br>
@@ -605,7 +604,7 @@ function displayStudentGrades() {
         `;
         container.appendChild(div);
     });
-    
+
     // Progress bar yangilash
     updateStudentProgress(studentGrades);
 }
@@ -613,13 +612,13 @@ function displayStudentGrades() {
 // O'quvchi progress barini yangilash
 function updateStudentProgress(studentGrades) {
     if (studentGrades.length === 0) return;
-    
+
     const totalPercentage = studentGrades.reduce((sum, grade) => sum + grade.percentage, 0);
     const averagePercentage = Math.round(totalPercentage / studentGrades.length);
-    
+
     const progressFill = document.getElementById('progressFill');
     const progressText = document.getElementById('progressText');
-    
+
     progressFill.style.width = averagePercentage + '%';
     progressText.textContent = averagePercentage + '%';
 }
@@ -628,24 +627,24 @@ function updateStudentProgress(studentGrades) {
 function displayStudentAttendance() {
     const container = document.getElementById('studentAttendanceList');
     const studentAttendance = attendance.filter(a => a.studentId === currentUser.id);
-    
+
     container.innerHTML = '<h4>Sizning davomatingiz</h4>';
-    
+
     if (studentAttendance.length === 0) {
         container.innerHTML += '<p>Davomat ma\'lumotlari yo\'q.</p>';
         return;
     }
-    
+
     studentAttendance.forEach(att => {
         const div = document.createElement('div');
         div.className = 'card';
-        
+
         const statusText = {
             'present': 'O\'z vaqtida keldi',
             'late': 'Kechikib keldi',
             'absent': 'Kelmadi'
         };
-        
+
         div.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <strong>${att.date}</strong>
@@ -662,23 +661,23 @@ function displayStudentAttendance() {
 function displayStudentPayment() {
     const container = document.getElementById('studentPaymentStatus');
     const studentPayments = payments.filter(p => p.studentId === currentUser.id);
-    
+
     container.innerHTML = '<h4>To\'lov holati (12 oylik)</h4>';
-    
+
     if (studentPayments.length === 0) {
         container.innerHTML += '<p>To\'lov ma\'lumotlari yo\'q.</p>';
         return;
     }
-    
+
     const div = document.createElement('div');
     div.className = 'card';
-    
+
     // Oylarni tartibga solish
     studentPayments.sort((a, b) => a.month - b.month);
-    
+
     const paidCount = studentPayments.filter(p => p.paid).length;
     const totalAmount = paidCount * 100000; // Har oy 100,000 so'm
-    
+
     let monthsHTML = '<div class="monthly-payment-grid">';
     studentPayments.forEach(payment => {
         monthsHTML += `
@@ -691,7 +690,7 @@ function displayStudentPayment() {
         `;
     });
     monthsHTML += '</div>';
-    
+
     div.innerHTML = `
         <div style="text-align: center; margin-bottom: 20px;">
             <h3>Kurs to'lovi - ${new Date().getFullYear()} yil</h3>
@@ -707,21 +706,21 @@ function displayStudentPayment() {
             }
         </div>
     `;
-    
+
     container.appendChild(div);
 }
 
 // O'quvchi e'lonlarini ko'rsatish
 function displayStudentAnnouncements() {
     const container = document.getElementById('studentAnnouncementsList');
-    
+
     container.innerHTML = '<h4>E\'lonlar</h4>';
-    
+
     if (announcements.length === 0) {
         container.innerHTML += '<p>Hozircha e\'lonlar yo\'q.</p>';
         return;
     }
-    
+
     announcements.forEach(announcement => {
         const div = document.createElement('div');
         div.className = 'card';
@@ -754,7 +753,7 @@ const months = [
 function createMonthlyPayments(studentId, studentName) {
     const currentYear = new Date().getFullYear();
     const monthlyPayments = [];
-    
+
     for (let i = 0; i < 12; i++) {
         monthlyPayments.push({
             studentId: studentId,
@@ -765,7 +764,7 @@ function createMonthlyPayments(studentId, studentName) {
             paid: false
         });
     }
-    
+
     return monthlyPayments;
 }
 
