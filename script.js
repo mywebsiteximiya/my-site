@@ -41,26 +41,31 @@ function showAnnouncements() {
 function login(event) {
     event.preventDefault();
     
-    const userType = document.getElementById('userType').value;
-    const userId = document.getElementById('userId').value;
-    const password = document.getElementById('password').value;
+    const userId = document.getElementById('userId').value.trim();
     
-    if (userType === 'admin' && userId === users.admin.id && password === users.admin.password) {
+    if (!userId) {
+        alert('ID raqamini kiriting!');
+        return;
+    }
+    
+    // Admin tekshirish
+    if (userId === users.admin.id) {
         currentUser = users.admin;
         showPage('adminPage');
         initializeAdmin();
-    } else if (userType === 'student') {
-        const student = students.find(s => s.id === userId && s.password === password);
-        if (student) {
-            currentUser = { ...student, type: 'student' };
-            showPage('studentPage');
-            initializeStudent();
-        } else {
-            alert('Noto\'g\'ri ID yoki parol!');
-        }
-    } else {
-        alert('Noto\'g\'ri ma\'lumotlar!');
+        return;
     }
+    
+    // O'quvchi tekshirish
+    const student = students.find(s => s.id === userId);
+    if (student) {
+        currentUser = { ...student, type: 'student' };
+        showPage('studentPage');
+        initializeStudent();
+        return;
+    }
+    
+    alert('Noto\'g\'ri ID raqam! Iltimos, to\'g\'ri ID raqamini kiriting.');
 }
 
 // Logout funksiyasi

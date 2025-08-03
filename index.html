@@ -27,23 +27,15 @@
                     <h2>Tizimga Kirish</h2>
                     <form onsubmit="login(event)">
                         <div class="form-group">
-                            <label>Foydalanuvchi turi:</label>
-                            <select id="userType" required>
-                                <option value="">Tanlang</option>
-                                <option value="admin">O'qituvchi/Admin</option>
-                                <option value="student">O'quvchi</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>ID raqami:</label>
-                            <input type="text" id="userId" required placeholder="ID raqamingizni kiriting">
-                        </div>
-                        <div class="form-group">
-                            <label>Parol:</label>
-                            <input type="password" id="password" required placeholder="Parolingizni kiriting">
+                            <label>ID raqamingizni kiriting:</label>
+                            <input type="text" id="userId" required placeholder="ID raqamingizni kiriting" autofocus>
                         </div>
                         <button type="submit" class="btn-primary">Kirish</button>
                     </form>
+                    <div class="login-info">
+                        <p><small>💡 O'qituvchi ID: admin123</small></p>
+                        <p><small>💡 Demo o'quvchi ID: ST001, ST002, ST003</small></p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -51,84 +43,98 @@
         <!-- Admin panel -->
         <div id="adminPage" class="page">
             <div class="admin-header">
-                <h2>Admin Paneli</h2>
-                <button onclick="logout()" class="btn-secondary">Chiqish</button>
+                <h2>🎓 O'qituvchi Paneli</h2>
+                <button onclick="logout()" class="btn-logout">Chiqish</button>
             </div>
             
             <div class="admin-tabs">
-                <button class="tab-btn active" onclick="showAdminTab('students')">O'quvchilar</button>
-                <button class="tab-btn" onclick="showAdminTab('grades')">Baholar</button>
-                <button class="tab-btn" onclick="showAdminTab('attendance')">Davomat</button>
-                <button class="tab-btn" onclick="showAdminTab('payment')">To'lovlar</button>
-                <button class="tab-btn" onclick="showAdminTab('announcements')">E'lonlar</button>
-                <button class="tab-btn" onclick="showAdminTab('statistics')">Statistika</button>
+                <button class="tab-btn active" onclick="showAdminTab('students')">👥 O'quvchilar</button>
+                <button class="tab-btn" onclick="showAdminTab('grades')">📊 Baholar</button>
+                <button class="tab-btn" onclick="showAdminTab('attendance')">📅 Davomat</button>
+                <button class="tab-btn" onclick="showAdminTab('payment')">💰 To'lovlar</button>
+                <button class="tab-btn" onclick="showAdminTab('announcements')">📢 E'lonlar</button>
+                <button class="tab-btn" onclick="showAdminTab('statistics')">📈 Statistika</button>
             </div>
 
             <!-- O'quvchilar bo'limi -->
             <div id="studentsTab" class="tab-content active">
-                <h3>O'quvchilarni boshqarish</h3>
-                <div class="add-student">
+                <div class="section-header">
+                    <h3>👥 O'quvchilarni boshqarish</h3>
+                </div>
+                <div class="add-student-form">
                     <h4>Yangi o'quvchi qo'shish</h4>
-                    <form onsubmit="addStudent(event)">
+                    <form onsubmit="addStudent(event)" class="inline-form">
                         <input type="text" id="studentName" placeholder="Ism Familya" required>
                         <input type="text" id="studentId" placeholder="O'quvchi ID" required>
-                        <button type="submit" class="btn-primary">Qo'shish</button>
+                        <button type="submit" class="btn-primary">➕ Qo'shish</button>
                     </form>
                 </div>
                 <div class="students-list">
                     <h4>O'quvchilar ro'yxati</h4>
-                    <div id="studentsList"></div>
+                    <div id="studentsList" class="cards-grid"></div>
                 </div>
             </div>
 
             <!-- Baholar bo'limi -->
             <div id="gradesTab" class="tab-content">
-                <h3>Baholarni kiritish</h3>
-                <div class="grade-input">
-                    <select id="gradeStudent" required>
-                        <option value="">O'quvchini tanlang</option>
-                    </select>
-                    <select id="testType" required>
-                        <option value="">Test turini tanlang</option>
-                        <option value="standard">Standart test (10 ta savol, 100 ball)</option>
-                        <option value="weekly">Kunlik test (30 ta savol, 100 ball)</option>
-                        <option value="block">Blok test (90 ta savol, 189 ball)</option>
-                    </select>
-                    <input type="number" id="gradeScore" placeholder="Ball kiriting" required>
-                    <button onclick="addGrade()" class="btn-primary">Baho qo'shish</button>
+                <div class="section-header">
+                    <h3>📊 Baholarni kiritish</h3>
                 </div>
-                <div id="gradesList"></div>
+                <div class="grade-input-form">
+                    <form class="inline-form">
+                        <select id="gradeStudent" required>
+                            <option value="">O'quvchini tanlang</option>
+                        </select>
+                        <select id="testType" required>
+                            <option value="">Test turini tanlang</option>
+                            <option value="standard">Standart test (10 ta savol, 100 ball)</option>
+                            <option value="weekly">Kunlik test (30 ta savol, 100 ball)</option>
+                            <option value="block">Blok test (90 ta savol, 189 ball)</option>
+                        </select>
+                        <input type="number" id="gradeScore" placeholder="Ball kiriting" required>
+                        <button type="button" onclick="addGrade()" class="btn-primary">📝 Baho qo'shish</button>
+                    </form>
+                </div>
+                <div id="gradesList" class="grades-container"></div>
             </div>
 
             <!-- Davomat bo'limi -->
             <div id="attendanceTab" class="tab-content">
-                <h3>Davomat belgilash</h3>
+                <div class="section-header">
+                    <h3>📅 Davomat belgilash</h3>
+                </div>
                 <div class="attendance-controls">
                     <input type="date" id="attendanceDate">
-                    <button onclick="markAttendance()" class="btn-primary">Davomatni belgilash</button>
+                    <button onclick="markAttendance()" class="btn-primary">📋 Davomatni belgilash</button>
                 </div>
                 <div id="attendanceList"></div>
             </div>
 
             <!-- To'lovlar bo'limi -->
             <div id="paymentTab" class="tab-content">
-                <h3>Kurs to'lovlari</h3>
-                <div id="paymentList"></div>
+                <div class="section-header">
+                    <h3>💰 Kurs to'lovlari</h3>
+                </div>
+                <div id="paymentList" class="cards-grid"></div>
             </div>
 
             <!-- E'lonlar bo'limi -->
             <div id="announcementsTab" class="tab-content">
-                <h3>E'lonlarni boshqarish</h3>
-                <div class="announcement-input">
-                    <textarea id="announcementText" placeholder="E'lon matnini kiriting" rows="4"></textarea>
-                    <button onclick="addAnnouncement()" class="btn-primary">E'lon qo'shish</button>
+                <div class="section-header">
+                    <h3>📢 E'lonlarni boshqarish</h3>
                 </div>
-                <div id="announcementsList"></div>
+                <div class="announcement-input-form">
+                    <textarea id="announcementText" placeholder="E'lon matnini kiriting..." rows="4"></textarea>
+                    <button onclick="addAnnouncement()" class="btn-primary">📢 E'lon qo'shish</button>
+                </div>
+                <div id="announcementsList" class="cards-grid"></div>
             </div>
 
             <!-- Statistika bo'limi -->
             <div id="statisticsTab" class="tab-content">
-                <h3>Umumiy statistika</h3>
+                <div class="section-header">
+                    <h3>📈 Umumiy statistika</h3>
+                </div>
                 <div id="statisticsContent"></div>
             </div>
         </div>
@@ -136,65 +142,75 @@
         <!-- O'quvchi paneli -->
         <div id="studentPage" class="page">
             <div class="student-header">
-                <h2>Shaxsiy kabinet</h2>
-                <button onclick="logout()" class="btn-secondary">Chiqish</button>
+                <h2>👨‍🎓 Shaxsiy kabinet</h2>
+                <button onclick="logout()" class="btn-logout">Chiqish</button>
             </div>
             
-            <div class="student-info">
+            <div class="welcome-section">
                 <h3 id="studentWelcome"></h3>
             </div>
 
             <div class="student-tabs">
-                <button class="tab-btn active" onclick="showStudentTab('results')">Test natijalari</button>
-                <button class="tab-btn" onclick="showStudentTab('attendance')">Davomat</button>
-                <button class="tab-btn" onclick="showStudentTab('payment')">To'lov holati</button>
-                <button class="tab-btn" onclick="showStudentTab('announcements')">E'lonlar</button>
+                <button class="tab-btn active" onclick="showStudentTab('results')">📊 Test natijalari</button>
+                <button class="tab-btn" onclick="showStudentTab('attendance')">📅 Davomat</button>
+                <button class="tab-btn" onclick="showStudentTab('payment')">💰 To'lov holati</button>
+                <button class="tab-btn" onclick="showStudentTab('announcements')">📢 E'lonlar</button>
             </div>
 
             <div id="studentResults" class="tab-content active">
-                <h3>Test natijalari</h3>
-                <div id="studentGrades"></div>
+                <div class="section-header">
+                    <h3>📊 Test natijalari</h3>
+                </div>
+                <div id="studentGrades" class="grades-container"></div>
                 <div class="progress-section">
-                    <h4>Umumiy o'zlashtirish darajasi</h4>
-                    <div class="progress-bar">
-                        <div id="progressFill" class="progress-fill"></div>
+                    <h4>📈 Umumiy o'zlashtirish darajasi</h4>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div id="progressFill" class="progress-fill"></div>
+                        </div>
+                        <span id="progressText" class="progress-text">0%</span>
                     </div>
-                    <span id="progressText">0%</span>
                 </div>
             </div>
 
             <div id="studentAttendance" class="tab-content">
-                <h3>Davomat</h3>
-                <div id="studentAttendanceList"></div>
+                <div class="section-header">
+                    <h3>📅 Davomat</h3>
+                </div>
+                <div id="studentAttendanceList" class="cards-grid"></div>
             </div>
 
             <div id="studentPayment" class="tab-content">
-                <h3>To'lov holati</h3>
+                <div class="section-header">
+                    <h3>💰 To'lov holati</h3>
+                </div>
                 <div id="studentPaymentStatus"></div>
             </div>
 
             <div id="studentAnnouncements" class="tab-content">
-                <h3>E'lonlar</h3>
-                <div id="studentAnnouncementsList"></div>
+                <div class="section-header">
+                    <h3>📢 E'lonlar</h3>
+                </div>
+                <div id="studentAnnouncementsList" class="cards-grid"></div>
             </div>
         </div>
 
         <!-- Umumiy natijalar sahifasi -->
         <div id="resultsPage" class="page">
             <div class="results-header">
-                <h2>Barcha o'quvchilar natijalari</h2>
-                <button onclick="showLogin()" class="btn-secondary">Orqaga</button>
+                <h2>🏆 Barcha o'quvchilar natijalari</h2>
+                <button onclick="showLogin()" class="btn-secondary">⬅️ Orqaga</button>
             </div>
-            <div id="allResults"></div>
+            <div id="allResults" class="cards-grid"></div>
         </div>
 
         <!-- E'lonlar sahifasi -->
         <div id="announcementsPage" class="page">
             <div class="announcements-header">
-                <h2>E'lonlar</h2>
-                <button onclick="showLogin()" class="btn-secondary">Orqaga</button>
+                <h2>📢 E'lonlar</h2>
+                <button onclick="showLogin()" class="btn-secondary">⬅️ Orqaga</button>
             </div>
-            <div id="publicAnnouncements"></div>
+            <div id="publicAnnouncements" class="cards-grid"></div>
         </div>
     </div>
 
