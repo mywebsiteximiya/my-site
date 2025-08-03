@@ -135,11 +135,10 @@ function addStudent(event) {
     };
     
     students.push(student);
-    payments.push({
-        studentId: id,
-        studentName: name,
-        paid: false
-    });
+    
+    // 12 oylik to'lov jadvali yaratish
+    const monthlyPayments = createMonthlyPayments(id, name);
+    payments.push(...monthlyPayments);
     
     saveData();
     displayStudents();
@@ -376,38 +375,68 @@ function displayAttendance() {
     container.innerHTML = '<p>Davomatni belgilash uchun yuqorida sanani tanlang.</p>';
 }
 
-// To'lovlarni ko'rsatish
+// To'lovlarni ko'rsatish (12 oylik jadval)
 function displayPayments() {
     const container = document.getElementById('paymentList');
-    container.innerHTML = '<h4>Kurs to\'lovlari</h4>';
+    container.innerHTML = '<h4>Kurs to\'lovlari (12 oylik jadval)</h4>';
     
+    // O'quvchilar bo'yicha guruhlash
+    const studentGroups = {};
     payments.forEach(payment => {
+        if (!studentGroups[payment.studentId]) {
+            studentGroups[payment.studentId] = {
+                studentName: payment.studentName,
+                months: []
+            };
+        }
+        studentGroups[payment.studentId].months.push(payment);
+    });
+    
+    // Har bir o'quvchi uchun 12 oylik jadval
+    Object.keys(studentGroups).forEach(studentId => {
+        const student = studentGroups[studentId];
         const div = document.createElement('div');
         div.className = 'card';
-        div.innerHTML = `
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <strong>${payment.studentName}</strong>
-                <div>
-                    <span class="payment-status ${payment.paid ? 'payment-paid' : 'payment-unpaid'}">
-                        ${payment.paid ? '✓ To\'langan' : '✗ To\'lanmagan'}
-                    </span>
-                    <button onclick="togglePayment('${payment.studentId}')" class="btn-primary" style="margin-left: 10px;">
-                        ${payment.paid ? 'To\'lanmagan qilish' : 'To\'langan qilish'}
-                    </button>
+        
+        // Oylarni tartibga solish
+        student.months.sort((a, b) => a.month - b.month);
+        
+        let monthsHTML = '<div class="monthly-payment-grid">';
+        student.months.forEach(month => {
+            monthsHTML += `
+                <div class="month-payment ${month.paid ? 'paid' : 'unpaid'}" 
+                     onclick="toggleMonthlyPayment('${studentId}', ${month.month})">
+                    <div class="month-name">${month.monthName}</div>
+                    <div class="payment-status">
+                        ${month.paid ? '✓ To\'langan' : '✗ To\'lanmagan'}
+                    </div>
                 </div>
-            </div>
+            `;
+        });
+        monthsHTML += '</div>';
+        
+        const paidCount = student.months.filter(m => m.paid).length;
+        const totalAmount = paidCount * 100000; // Har oy 100,000 so'm deb faraz qilaylik
+        
+        div.innerHTML = `
+            <h4>${student.studentName}</h4>
+            <p>To'langan oylar: <strong>${paidCount}/12</strong></p>
+            <p>Jami to'lov: <strong>${totalAmount.toLocaleString()} so'm</strong></p>
+            ${monthsHTML}
         `;
+        
         container.appendChild(div);
     });
 }
 
-// To'lov holatini o'zgartirish
-function togglePayment(studentId) {
-    const payment = payments.find(p => p.studentId === studentId);
+// Oylik to'lovni o'zgartirish
+function toggleMonthlyPayment(studentId, month) {
+    const payment = payments.find(p => p.studentId === studentId && p.month === month);
     if (payment) {
         payment.paid = !payment.paid;
         saveData();
         displayPayments();
+        displayStudentPayment(); // O'quvchi panelini ham yangilash
     }
 }
 
@@ -482,9 +511,11 @@ function displayStatistics() {
     const bestWeekly = getBestScoreByType('weekly');
     const bestBlock = getBestScoreByType('block');
     
-    // To'lov statistikasi
+    // To'lov statistikasi (12 oylik)
     const paidCount = payments.filter(p => p.paid).length;
     const unpaidCount = payments.filter(p => !p.paid).length;
+    const totalMonths = students.length * 12;
+    const paymentPercentage = totalMonths > 0 ? Math.round((paidCount / totalMonths) * 100) : 0;
     
     container.innerHTML = `
         <div class="statistics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
@@ -511,10 +542,12 @@ function displayStatistics() {
             
             <div class="card">
                 <h4>To'lov statistikasi</h4>
-                <p>To'lagan: <strong>${paidCount}</strong></p>
-                <p>To'lamagan: <strong>${unpaidCount}</strong></p>
-                <p>To'lov foizi: <strong>${totalStudents > 0 ? Math.round((paidCount / totalStudents) * 100) : 0}%</strong></p>
-            </div>
+                <p>To'langan oylar: <strong>${paidCount}</strong></p>
+                <p>To'lanmagan oylar: <strong>${unpaidCount}</strong></p>
+                <p>Jami oylar: <strong>${totalMonths}</strong></p>
+                <p>To'lov foizi: <strong>${paymentPercentage}%</strong></p>
+                <p>Jami to'langan: <strong>${(paidCount * 100000).toLocaleString()} so'm</strong></p>
+            </div></old_str>
         </div>
     `;
 }
@@ -625,29 +658,56 @@ function displayStudentAttendance() {
     });
 }
 
-// O'quvchi to'lov holatini ko'rsatish
+// O'quvchi to'lov holatini ko'rsatish (12 oylik jadval)
 function displayStudentPayment() {
     const container = document.getElementById('studentPaymentStatus');
-    const studentPayment = payments.find(p => p.studentId === currentUser.id);
+    const studentPayments = payments.filter(p => p.studentId === currentUser.id);
     
-    container.innerHTML = '<h4>To\'lov holati</h4>';
+    container.innerHTML = '<h4>To\'lov holati (12 oylik)</h4>';
     
-    if (!studentPayment) {
+    if (studentPayments.length === 0) {
         container.innerHTML += '<p>To\'lov ma\'lumotlari yo\'q.</p>';
         return;
     }
     
     const div = document.createElement('div');
     div.className = 'card';
-    div.innerHTML = `
-        <div style="text-align: center;">
-            <h3>Kurs to'lovi</h3>
-            <div class="payment-status ${studentPayment.paid ? 'payment-paid' : 'payment-unpaid'}" style="font-size: 18px; padding: 15px 30px; margin: 20px 0;">
-                ${studentPayment.paid ? '✓ To\'langan' : '✗ To\'lanmagan'}
+    
+    // Oylarni tartibga solish
+    studentPayments.sort((a, b) => a.month - b.month);
+    
+    const paidCount = studentPayments.filter(p => p.paid).length;
+    const totalAmount = paidCount * 100000; // Har oy 100,000 so'm
+    
+    let monthsHTML = '<div class="monthly-payment-grid">';
+    studentPayments.forEach(payment => {
+        monthsHTML += `
+            <div class="month-payment ${payment.paid ? 'paid' : 'unpaid'}">
+                <div class="month-name">${payment.monthName}</div>
+                <div class="payment-status">
+                    ${payment.paid ? '✓ To\'langan' : '✗ To\'lanmagan'}
+                </div>
             </div>
-            ${!studentPayment.paid ? '<p>Iltimos, kurs to\'lovini amalga oshiring.</p>' : '<p>Rahmat! To\'lov muvaffaqiyatli amalga oshirilgan.</p>'}
+        `;
+    });
+    monthsHTML += '</div>';
+    
+    div.innerHTML = `
+        <div style="text-align: center; margin-bottom: 20px;">
+            <h3>Kurs to'lovi - ${new Date().getFullYear()} yil</h3>
+            <p>To'langan oylar: <strong>${paidCount}/12</strong></p>
+            <p>Jami to'langan: <strong>${totalAmount.toLocaleString()} so'm</strong></p>
+            <p>Qolgan: <strong>${((12 - paidCount) * 100000).toLocaleString()} so'm</strong></p>
+        </div>
+        ${monthsHTML}
+        <div style="text-align: center; margin-top: 20px;">
+            ${paidCount === 12 ? 
+                '<p style="color: #27ae60; font-weight: 600;">🎉 Barcha oylar uchun to\'lov amalga oshirilgan!</p>' : 
+                '<p style="color: #e67e22;">⚠️ Ba\'zi oylar uchun to\'lov amalga oshirilmagan</p>'
+            }
         </div>
     `;
+    
     container.appendChild(div);
 }
 
@@ -684,48 +744,33 @@ function saveData() {
     localStorage.setItem('announcements', JSON.stringify(announcements));
 }
 
-// Demo ma'lumotlar qo'shish (faqat birinchi marta)
-function initializeDemo() {
-    if (students.length === 0) {
-        // Demo o'quvchilar
-        const demoStudents = [
-            { id: 'ST001', name: 'Aliyev Bobur', password: 'ST001', createdAt: '01.01.2024' },
-            { id: 'ST002', name: 'Karimova Malika', password: 'ST002', createdAt: '02.01.2024' },
-            { id: 'ST003', name: 'Umarov Jasur', password: 'ST003', createdAt: '03.01.2024' }
-        ];
-        
-        students.push(...demoStudents);
-        
-        // Demo to'lovlar
-        payments = demoStudents.map((student, index) => ({
-            studentId: student.id,
-            studentName: student.name,
-            paid: index < 2 // Birinchi ikkitasi to'lagan
-        }));
-        
-        // Demo baholar
-        grades = [
-            { studentId: 'ST001', studentName: 'Aliyev Bobur', testType: 'standard', score: 85, maxScore: 100, percentage: 85, date: '15.01.2024' },
-            { studentId: 'ST001', studentName: 'Aliyev Bobur', testType: 'weekly', score: 92, maxScore: 100, percentage: 92, date: '20.01.2024' },
-            { studentId: 'ST002', studentName: 'Karimova Malika', testType: 'standard', score: 78, maxScore: 100, percentage: 78, date: '15.01.2024' },
-            { studentId: 'ST002', studentName: 'Karimova Malika', testType: 'block', score: 165, maxScore: 189, percentage: 87, date: '25.01.2024' }
-        ];
-        
-        // Demo e'lon
-        announcements = [
-            {
-                id: Date.now(),
-                text: 'Hurmatli o\'quvchilar! Keyingi hafta blok test o\'tkaziladi. Tayyorgarlik ko\'ring!',
-                date: new Date().toLocaleDateString('uz-UZ'),
-                time: new Date().toLocaleTimeString('uz-UZ')
-            }
-        ];
-        
-        saveData();
+// Oylar ro'yxati
+const months = [
+    'Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun',
+    'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'
+];
+
+// O'quvchi qo'shilganda 12 oylik to'lov jadvali yaratish
+function createMonthlyPayments(studentId, studentName) {
+    const currentYear = new Date().getFullYear();
+    const monthlyPayments = [];
+    
+    for (let i = 0; i < 12; i++) {
+        monthlyPayments.push({
+            studentId: studentId,
+            studentName: studentName,
+            month: i + 1,
+            monthName: months[i],
+            year: currentYear,
+            paid: false
+        });
     }
+    
+    return monthlyPayments;
 }
 
-// Sahifa yuklanganda demo ma'lumotlarni yuklash
+// Sahifa yuklanganda
 document.addEventListener('DOMContentLoaded', function() {
-    initializeDemo();
+    // Eski demo ma'lumotlarni olib tashlash
+    showLogin();
 });
